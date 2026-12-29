@@ -1,7 +1,7 @@
 """Project-local persistence for one paper. Python 3.9+, no third-party packages."""
 import argparse
 import base64
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import errno
 import hashlib
 import http.client
@@ -1163,14 +1163,14 @@ def running(stop=False):
         link = connection_info()
         if not link:
             return
-        conn = http.client.HTTPConnection(HOST, link["port"], timeout=3)
-        conn.request("GET", "/ping")
-        if json.loads(conn.getresponse().read())["instance"] != link["instance"]:
-            return
-        if stop:
-            conn.request("POST", "/stop", headers={"X-Reader-Key": link["key"]})
-            conn.getresponse().read()
-        return link["port"]
+        with closing(http.client.HTTPConnection(HOST, link["port"], timeout=3)) as conn:
+            conn.request("GET", "/ping")
+            if json.loads(conn.getresponse().read())["instance"] != link["instance"]:
+                return
+            if stop:
+                conn.request("POST", "/stop", headers={"X-Reader-Key": link["key"]})
+                conn.getresponse().read()
+            return link["port"]
     except (OSError, http.client.HTTPException, ValueError, KeyError, IndexError):
         return
 
@@ -1238,10 +1238,11 @@ def configure_agent(install):
         launchctl("bootstrap", domain, str(path))
         try:
             # The first connection creates the private link even on a new paper.
-            probe = http.client.HTTPConnection(HOST, port, timeout=6)
-            probe.request("GET", "/ping")
-            if probe.getresponse().status != 200 or running() != port:
-                raise RuntimeError("项目存储未就绪")
+            with closing(http.client.HTTPConnection(HOST, port, timeout=6)) as probe:
+                probe.request("GET", "/ping")
+                with probe.getresponse() as response:
+                    if response.status != 200 or running() != port:
+                        raise RuntimeError("项目存储未就绪")
         except Exception:
             launchctl("bootout", target, check=False)
             raise

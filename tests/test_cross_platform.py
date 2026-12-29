@@ -109,6 +109,22 @@ with s.file_lock(s.DATA / '.lock', blocking=False) as ok:
                 raise RuntimeError("release even after failure")
         self.assertEqual(calls, [(2, 1), (2, 1), (2, 1), (0, 1)])
 
+    def test_probe_closes_connection(self):
+        s = self.s
+        link = {"instance": "test", "key": "reader-key", "port": 43210}
+        for outcome in ("running", "stop", "different", "interrupted"):
+            with self.subTest(outcome=outcome), mock.patch.object(s, "connection_info", return_value=link), \
+                 mock.patch.object(http.client, "HTTPConnection") as factory:
+                conn = factory.return_value
+                if outcome == "interrupted":
+                    conn.getresponse.side_effect = OSError("server shutting down")
+                else:
+                    instance = "other" if outcome == "different" else link["instance"]
+                    conn.getresponse.return_value.read.return_value = json.dumps({"instance": instance}).encode()
+                port = s.running(stop=outcome == "stop")
+                self.assertEqual(port, link["port"] if outcome in ("running", "stop") else None)
+                conn.close.assert_called_once_with()
+
     def test_background_start_and_open(self):
         s = self.s
         with mock.patch.multiple(subprocess, DETACHED_PROCESS=8, CREATE_NEW_PROCESS_GROUP=512,
