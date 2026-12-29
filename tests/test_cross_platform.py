@@ -177,10 +177,29 @@ with s.file_lock(s.DATA / '.lock', blocking=False) as ok:
         self.s.replace_file(path, records[0])
         def write(text):
             self.s.replace_file(path, text)
-            self.assertIn(path.read_text(encoding="utf-8"), records)
+            self.assertIn(self.s.paper_note({})["text"], records)
         with concurrent.futures.ThreadPoolExecutor(4) as pool:
             list(pool.map(write, records))
         self.assertIn(path.read_text(encoding="utf-8"), records)
+
+    def test_note_read_during_windows_replace(self):
+        s = self.s
+        s.PAPER_NOTE.write_bytes(b"saved")
+        denied = PermissionError(errno.EACCES, "file in use")
+        with mock.patch.object(s, "os", wraps=os) as platform, mock.patch.object(s.time, "sleep") as delay:
+            platform.name = "nt"
+            with mock.patch.object(Path, "read_text", side_effect=[denied, "saved"]):
+                self.assertEqual(s.paper_note({})["text"], "saved")
+            delay.assert_called_once()
+            with mock.patch.object(Path, "read_text", side_effect=denied) as read:
+                with self.assertRaises(PermissionError):
+                    s.paper_note({})
+                self.assertEqual(read.call_count, 8)
+                platform.name = "posix"
+                read.reset_mock()
+                with self.assertRaises(PermissionError):
+                    s.paper_note({})
+                read.assert_called_once()
 
     def test_named_notes_conflict_retry_and_history(self):
         s = self.s

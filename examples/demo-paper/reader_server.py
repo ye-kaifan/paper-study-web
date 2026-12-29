@@ -101,6 +101,17 @@ def file_lock(path, blocking=True):
                 fcntl.flock(fd, fcntl.LOCK_UN)
 
 
+def retry_windows_sharing(operation, *args, **kwargs):
+    """On Windows, either the reader or the replacer may briefly be denied access."""
+    for attempt in range(8):
+        try:
+            return operation(*args, **kwargs)
+        except PermissionError:
+            if os.name != "nt" or attempt == 7:
+                raise
+            time.sleep(0.02 * (attempt + 1))
+
+
 def replace_file(path, content):
     """Flush, close and atomically publish UTF-8 or binary data on the same volume."""
     if path.is_symlink() or path.resolve() != path:
@@ -112,15 +123,7 @@ def replace_file(path, content):
             stream.write(content.encode("utf-8") if isinstance(content, str) else content)
             stream.flush()
             os.fsync(stream.fileno())
-        # Antivirus or a concurrent reader may briefly hold the destination.
-        for attempt in range(8):
-            try:
-                os.replace(temp, path)
-                break
-            except PermissionError:
-                if os.name != "nt" or attempt == 7:
-                    raise
-                time.sleep(0.02 * (attempt + 1))
+        retry_windows_sharing(os.replace, temp, path)
         if os.name == "posix":
             fd = os.open(path.parent, os.O_RDONLY)
             try:
@@ -241,7 +244,7 @@ def read_markdown():
     if NOTEBOOK.stat().st_size > LIMIT:
         raise NotebookError("注释文件过大，请检查文件内容")
     try:
-        return NOTEBOOK.read_text(encoding="utf-8-sig")
+        return retry_windows_sharing(NOTEBOOK.read_text, encoding="utf-8-sig")
     except UnicodeError as e:
         raise NotebookError("请将读书笔记.md 保存为 UTF-8") from e
 
@@ -464,7 +467,7 @@ def paper_note(payload):
         raise FileNotFoundError()
     if note.exists() and (not note.is_file() or note.stat().st_size > LIMIT):
         raise OSError("无法读取论文笔记")
-    text = note.read_text(encoding="utf-8-sig") if note.exists() else ""
+    text = retry_windows_sharing(note.read_text, encoding="utf-8-sig") if note.exists() else ""
     version = signature(text)
     result = {"path": str(note), "version": version}
     if not payload:
