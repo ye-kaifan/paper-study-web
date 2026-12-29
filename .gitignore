@@ -1,0 +1,17 @@
+.[Dd][Ss]_[Ss]tore
+Thumbs.db
+Desktop.ini
+*.app/
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+data/
+articles/
+*.pdf
+!examples/demo-paper/source.pdf
+!examples/demo-paper/assets/print/温度缩放与注意力-中英对照.pdf
+test-results/
+playwright-report/
+tests/note-libs/*.map.json

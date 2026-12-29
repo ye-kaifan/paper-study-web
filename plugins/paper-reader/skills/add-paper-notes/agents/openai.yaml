@@ -1,0 +1,4 @@
+interface:
+  display_name: "补写论文笔记"
+  short_description: "从易懂的小例子出发，把关键步骤和推导写入当前文章的论文笔记"
+  default_prompt: "$add-paper-notes 请把刚才的解释和推导补进当前精读页的论文笔记，保留已有内容。"

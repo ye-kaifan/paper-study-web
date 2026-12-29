@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Report the first script error to the offline build check.
+    addEventListener('error', event => {
+      if (event.message && !document.documentElement.dataset.renderError) {
+        document.documentElement.dataset.renderError = event.message;
+      }
+    }, {once:true});
+    // Restore the reader's palette before the first paint, including when opened offline.
+    try {
+      const incoming = /^#@resume-(dark|light)$/.exec(location.hash);
+      if ((incoming?.[1] || localStorage.getItem('paper-reader.theme')) === 'dark') document.documentElement.dataset.theme = 'dark';
+      if (incoming) localStorage.setItem('paper-reader.theme',incoming[1]);
+    } catch {}
+  </script>
+  <title>文献精读</title>
+  <link rel="icon" href="assets/book.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/reader.css?v=30">
+  <link rel="stylesheet" href="assets/guide.css?v=30">
+  <link rel="stylesheet" href="assets/annotations.css?v=30">
+  <link rel="stylesheet" href="assets/layout.css?v=30">
+  <link rel="stylesheet" href="assets/notebook.css?v=30">
+  <link rel="stylesheet" href="assets/workspace.css?v=30">
+  <link rel="stylesheet" href="assets/paper-note.css?v=30">
+  <link rel="stylesheet" href="assets/note-table.css?v=30">
+  <link rel="stylesheet" href="assets/note-rich.css?v=30">
+  <link rel="stylesheet" href="assets/print.css?v=30">
+  <script defer src="assets/katex/katex.min.js"></script>
+  <script defer data-manuscript="body.txt" src="content.js"></script>
+  <script defer data-examples src="examples.js"></script>
+  <script defer src="assets/local-path.js?v=30"></script>
+  <script defer src="assets/project-store.js?v=30"></script>
+  <script defer src="assets/paper-switcher.js?v=30"></script>
+  <script defer src="assets/note-store.js?v=30"></script>
+  <script defer src="assets/bookmarks.js?v=30"></script>
+  <script defer src="assets/draft.js?v=30"></script>
+  <script defer src="assets/chat-share.js?v=30"></script>
+  <script defer src="assets/guide.js?v=30"></script>
+  <script defer src="assets/markdown-it/markdown-it.min.js"></script>
+  <script defer src="assets/codemirror/editor.min.js"></script>
+  <script defer src="assets/note-libs/vendor.min.js?v=25"></script>
+  <script defer src="assets/note-libs/math.min.js?v=25"></script>
+  <script defer src="assets/note-render.js?v=30"></script>
+  <script defer src="assets/note-commands.js?v=30"></script>
+  <script defer src="assets/note-tools.js?v=30"></script>
+  <script defer src="assets/note-grid.js?v=30"></script>
+  <script defer src="assets/note-table.js?v=30"></script>
+  <script defer src="assets/note-editor.js?v=30"></script>
+  <script defer src="assets/file-menu.js?v=30"></script>
+  <script defer src="assets/paper-note.js?v=30"></script>
+  <script defer src="assets/notebook.js?v=30"></script>
+  <script defer src="assets/selection-chat.js?v=30"></script>
+  <script defer src="assets/annotations.js?v=30"></script>
+  <script defer src="assets/layout.js?v=30"></script>
+  <script defer src="assets/print.js?v=30"></script>
+  <script defer src="assets/reader.js?v=30"></script>
+</head>
+<body data-mode="parallel">
+  <a href="#article" class="skip">跳至正文</a>
+  <header class="top">
+    <a class="brand" href="#top"><img src="assets/book.svg" alt="" width="32" height="32">文献精读</a>
+    <div class="bar">
+      <button id="menu" class="iconbutton" aria-label="切换左侧栏" aria-controls="rail" title="切换左侧栏" data-ico="sidebar"></button>
+      <div class="crumb"><span id="field"></span><i data-ico="right"></i><b id="topic"></b></div>
+      <div class="modes" role="group" aria-label="阅读语言">
+        <button data-mode="parallel" aria-pressed="true" aria-label="中英对照"><i data-ico="columns"></i><span>中英<span class="long-label">对照</span></span></button>
+        <button data-mode="en" aria-pressed="false">英文</button>
+        <button data-mode="zh" aria-pressed="false">中文</button>
+      </div>
+      <div class="actions">
+        <button id="open-books" data-index="bookmarks" aria-label="我的书签" aria-haspopup="dialog" title="我的书签"><i data-ico="bookmark"></i><span>书签</span><b hidden></b></button>
+        <button class="iconbutton" id="search" aria-label="搜索全文" title="搜索全文  ⌘ K" data-ico="search"></button>
+        <button class="iconbutton" id="typeset" aria-label="阅读设置" aria-expanded="false" aria-controls="settings" title="阅读设置">Aa</button>
+        <button class="iconbutton" id="theme" aria-label="切换到深色模式" title="切换到深色模式"></button>
+        <span class="barline"></span>
+        <a id="open-pdf" class="pdf" target="_blank" rel="noopener" title="打开原文 PDF" aria-label="打开原文 PDF"><i data-ico="file"></i><span>原文 </span>PDF<i data-ico="link"></i></a>
+        <a id="export-pdf" target="_blank" rel="noopener" title="导出中英对照 PDF · A4 打印版" aria-label="导出中英对照 PDF"><i data-ico="download"></i><span>导出对照 PDF</span></a>
+        <button id="open-notes" class="iconbutton" data-ico="sidebar" aria-controls="notebook" aria-expanded="false" aria-label="打开注释、笔记与讲解" title="打开注释、笔记与讲解"></button>
+      </div>
+      <div id="settings" class="popover" hidden>
+        <div><strong>正文字号</strong><button id="reset-size">恢复默认</button></div>
+        <div class="sizer"><button aria-label="减小字号" id="smaller">A−</button><output id="size"></output><button aria-label="增大字号" id="larger">A+</button></div>
+        <label>展开全部讲解<input type="checkbox" id="expand"></label>
+      </div>
+    </div>
+  </header>
+  <div id="shade" hidden></div>
+  <aside id="rail" aria-label="阅读导航">
+    <div class="rail-head">
+      <div id="rail-tabs" role="tablist" aria-label="左侧栏内容">
+        <button id="tab-contents" role="tab" aria-controls="rail-outline" aria-selected="true"><i data-ico="list"></i>目录</button>
+        <button id="switch-paper" role="tab" aria-controls="paper-list" aria-selected="false" tabindex="-1" title="切换文献"><i data-ico="books"></i>文献库</button>
+      </div>
+      <button class="iconbutton" id="rail-close" aria-label="收起左侧栏" title="收起左侧栏" data-ico="close"></button>
+    </div>
+    <div id="rail-outline" class="rail-scroll" role="tabpanel" aria-labelledby="tab-contents">
+      <nav id="contents" aria-label="文章目录"></nav>
+      <div class="quick">
+        <h2>快速查阅</h2>
+        <button data-index="bookmarks"><i data-ico="bookmark"></i>我的书签<span></span></button>
+        <button data-index="annotations"><i data-ico="notebook"></i>高亮与注释<span></span></button>
+        <button data-index="writing" aria-controls="writing-panel" title="论文笔记 · 右键查看文件操作"><i data-ico="file"></i>论文笔记</button>
+        <button data-index="equations"><i data-ico="math"></i>公式索引<span></span></button>
+        <button data-index="figures"><i data-ico="image"></i>原文图表<span></span></button>
+      </div>
+    </div>
+    <div id="paper-list" role="tabpanel" aria-labelledby="switch-paper" hidden>
+      <label class="paper-search"><i data-ico="search"></i><input type="search" aria-label="筛选文献" placeholder="搜索文献或文件夹" autocomplete="off"></label>
+      <div class="paper-heading">
+        <span>文件夹</span><span id="paper-count"></span>
+        <button id="library-sort" aria-haspopup="menu" aria-controls="library-order" aria-expanded="false" aria-label="排序方式" title="排序方式">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.55" aria-hidden="true"><path d="M2.5 5.5h15M5.5 10h9M8.5 14.5h3"/></svg>
+        </button>
+        <div id="library-order" role="menu" aria-label="排序方式" hidden>
+          <div aria-hidden="true">排序方式</div>
+          <button role="menuitemradio" aria-checked="true" data-order="modified" tabindex="-1">修改时间<i data-ico="check"></i></button>
+          <button role="menuitemradio" aria-checked="false" data-order="recent" tabindex="-1">最近阅读<i data-ico="check"></i></button>
+        </div>
+      </div>
+      <div class="rail-scroll">
+        <nav id="paper-entries" aria-label="本地文献"></nav>
+        <p role="status" hidden></p>
+      </div>
+    </div>
+    <div class="progress">
+      <button id="project-status" title="项目存储状态">正在连接项目…</button>
+      <a id="resume" hidden><i data-ico="history"></i><span></span></a>
+      <div>阅读进度 <output>0%</output></div>
+      <progress max="100" value="0" aria-label="阅读进度"></progress>
+    </div>
+  </aside>
+  <main id="top">
+    <div class="sheet">
+      <header class="front">
+        <div class="publication"><a id="journal" target="_blank" rel="noopener"></a><span></span><a id="arxiv" target="_blank" rel="noopener"></a></div>
+        <h1 lang="en"></h1>
+        <div class="subtitle"></div>
+        <p id="scope" hidden></p>
+        <button id="authors" title="作者与单位"></button>
+        <img class="art" src="assets/surface.svg" alt="">
+      </header>
+      <article id="article" oai-annotation-container-text aria-label="论文中英对照"><noscript>请启用 JavaScript 以显示逐段对照和公式。也可以直接打开<a href="source.pdf">本地 PDF</a>。</noscript></article>
+      <footer></footer>
+    </div>
+  </main>
+  <div id="writing-file-menu" popover role="menu" aria-label="文件操作"></div>
+  <aside id="notebook" aria-label="注释、笔记与讲解" hidden>
+    <header class="nb-head">
+      <div class="side-tabs" role="tablist" aria-label="侧栏内容">
+        <button id="tab-notes" role="tab" aria-selected="false" aria-controls="note-panel" tabindex="-1">注释<span id="nb-count" aria-hidden="true"></span></button>
+        <button id="tab-writing" role="tab" aria-selected="true" aria-controls="writing-panel" title="笔记 · 右键查看文件操作">笔记</button>
+        <button id="tab-guide" role="tab" aria-selected="false" aria-controls="reader-guide" tabindex="-1">讲解</button>
+      </div>
+      <span id="side-paper"></span>
+      <div id="note-actions" hidden>
+        <button id="nb-search" title="搜索和筛选注释" aria-label="搜索和筛选注释" aria-expanded="false" aria-controls="note-tools" data-ico="search" disabled></button>
+        <button id="new-note" title="新建独立注释" aria-label="新建独立注释" disabled><i data-ico="plus"></i><span>新建</span></button>
+      </div>
+      <div id="writing-actions">
+        <button id="writing-headings" title="笔记目录" aria-label="笔记目录" aria-expanded="false" aria-controls="writing-outline" data-ico="list" disabled></button>
+      </div>
+      <button id="guide-all" hidden>展开全部</button>
+      <button id="notebook-expand" title="展开为完整视图" aria-label="展开为完整视图" aria-pressed="false" aria-controls="notebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+      </button>
+      <button class="iconbutton" id="notebook-close" data-ico="sidebar" title="收起右侧栏  Esc" aria-label="收起右侧栏"></button>
+    </header>
+    <div id="note-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <div id="nb-list" tabindex="-1"><p role="status">正在读取注释…</p></div>
+    </div>
+    <div id="writing-panel" role="tabpanel" aria-labelledby="tab-writing" hidden>
+      <div id="writing-outline" hidden></div>
+      <div id="writing-documents">
+        <label><i data-ico="file"></i><select id="writing-select" aria-label="切换论文笔记" disabled></select><i data-ico="down"></i></label>
+        <button id="writing-new" aria-label="新建论文笔记" title="新建论文笔记" disabled><i data-ico="plus"></i>新建</button>
+      </div>
+      <div id="writing-loading" role="status">正在读取论文笔记…</div>
+      <div id="writing-tools" hidden>
+        <button id="writing-done" title="保存并预览  ⌘ Enter">完成</button>
+      </div>
+      <div id="writing-message" hidden><span></span><button type="button">重试</button></div>
+      <div id="writing-body" hidden>
+        <textarea id="writing-text" aria-label="论文笔记正文" placeholder="写下推导和思路。用 # 加空格创建标题，用 $ 或 $$ 插入公式。" hidden></textarea>
+        <div id="writing-preview" class="prose" tabindex="0" hidden></div>
+      </div>
+      <div class="nb-footer">
+        <button id="writing-path" title="复制论文笔记路径" disabled><i data-ico="file"></i>论文笔记.md</button>
+        <button id="writing-more" popovertarget="writing-file-menu" aria-haspopup="menu" title="笔记文件操作" aria-label="笔记文件操作" data-ico="down"></button>
+        <span id="writing-status" role="status"></span>
+        <button id="writing-download" aria-label="下载笔记副本" title="下载 Markdown 副本" data-ico="download" disabled></button>
+      </div>
+    </div>
+    <div id="reader-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <article id="guide-list" aria-label="逐段讲解" oai-annotation-container-text></article>
+    </div>
+  </aside>
+  <button class="to-top iconbutton" data-ico="up" aria-label="回到页首" title="回到页首" hidden></button>
+  <div id="trail" hidden>
+    <button id="return" title="返回跳转前的阅读位置"><i data-ico="back"></i><span>返回原处</span></button>
+    <div id="hits" hidden>
+      <button id="search-list" title="查看搜索结果"><i data-ico="search"></i><span></span><output></output></button>
+      <button id="prev" aria-label="上一处" title="上一处" data-ico="up"></button>
+      <button id="next" aria-label="下一处" title="下一处" data-ico="up"></button>
+    </div>
+    <button id="end-trail" aria-label="关闭导航" title="关闭导航  Esc" data-ico="close"></button>
+  </div>
+  <div id="ink-tool" role="group" aria-label="选文标注" hidden>
+    <div class="ink-buttons">
+      <div class="swatches" role="group" aria-label="选择高亮颜色"></div>
+      <button id="bookmark-selection" hidden title="添加书签"><i data-ico="bookmark"></i><span>书签</span></button>
+      <button id="annotate" title="写注释" aria-label="写注释"><i data-ico="edit"></i><span>写注释</span></button>
+      <button id="cite-note" title="引用到笔记，编辑时插入光标处" aria-label="引用到笔记" aria-expanded="false" aria-controls="cite-choices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 6h5v7c0 3-2 5-5 5m0-12v6h5m4-6h5v7c0 3-2 5-5 5m0-12v6h5"/></svg><span>引用到笔记</span></button>
+      <button id="cite-other" title="选择引用到笔记或注释" aria-label="选择引用到笔记或注释" data-ico="down"></button>
+      <button id="clip-add" title="加入草稿，稍后合并复制或添加到聊天" aria-label="加入草稿"><i data-ico="plus"></i><span>加入草稿</span></button>
+      <button id="add-chat" aria-controls="chat-share" aria-expanded="false" aria-label="添加到聊天" title="添加到 Codex、Gemini 任务模式或 Antigravity"><i data-ico="chat"></i><span><span class="chat-label">添加到</span>聊天</span><i data-ico="down"></i></button>
+      <button id="erase-ink" hidden aria-label="删除标注" title="删除标注" data-ico="trash"></button>
+      <button id="close-ink" aria-label="关闭标注工具" title="关闭" data-ico="close"></button>
+    </div>
+    <div id="cite-choices" aria-label="选择引用位置" hidden></div>
+    <div class="ink-edit" hidden></div>
+    <div id="chat-share" role="group" aria-label="添加选文到聊天" hidden>
+      <div class="chat-source"></div>
+      <div class="chat-path" hidden></div>
+      <div class="chat-quote" tabindex="0" draggable="true" aria-label="选文预览" title="拖到聊天输入框，同时复制选文和出处"></div>
+      <div class="chat-copies">
+        <button id="chat-copy-text" title="不加标题、路径或引用符号"><i data-ico="copy"></i>只复制内容</button>
+        <button id="chat-copy" title="复制选文和本地出处，粘贴到已有聊天"><i data-ico="copy"></i><span>复制选文和出处</span></button>
+      </div>
+      <div class="chat-actions">
+        <button id="codex-current" hidden><i data-ico="chat"></i>Codex 当前聊天</button>
+        <a id="codex-new" rel="noreferrer" title="在 Codex 新聊天中预填选文"><i data-ico="link"></i>Codex 新聊天</a>
+        <button id="gemini-task" type="button" title="在 Gemini 桌面端的任务模式中预填选文"><i data-ico="link"></i>Gemini 任务模式</button>
+        <button id="antigravity-new" type="button" title="在 Antigravity 桌面端预填选文"><i data-ico="link"></i>Antigravity</button>
+      </div>
+      <small role="status"></small>
+      <div class="chat-recovery" hidden>
+        <button type="button" id="chat-enable">启用自动检查</button>
+        <button type="button" id="chat-empty"></button>
+      </div>
+      <textarea readonly aria-label="手动复制选文" rows="4" hidden></textarea>
+    </div>
+  </div>
+  <button id="clip-open" popovertarget="clip-list" title="打开草稿本" aria-label="打开草稿本" disabled><i data-ico="edit"></i>草稿本<b hidden></b></button>
+  <div id="clip-list" popover role="dialog" aria-labelledby="clip-title">
+    <div class="clip-heading">
+      <strong id="clip-title">草稿本</strong>
+      <small id="draft-status" role="status"></small>
+      <button class="iconbutton" aria-label="收起草稿本" popovertarget="clip-list" popovertargetaction="hide" data-ico="close"></button>
+    </div>
+    <textarea id="draft-text" rows="5" aria-label="草稿文字" placeholder="随手记下想法，或者写下准备一起问的问题…"></textarea>
+    <div class="draft-tools">
+      <label hidden><input type="checkbox" id="draft-include">聊天时附上草稿文字</label>
+      <button id="draft-copy"><i data-ico="copy"></i>复制草稿文字</button>
+    </div>
+    <div class="clip-bar">
+      <strong>选文</strong>
+      <button id="clip-undo" hidden>撤销移除</button>
+      <button id="clip-clear" hidden>清空选文</button>
+    </div>
+    <p id="clip-empty">在正文或讲解中选中文字，点「加入草稿」，就能把多处选文放在一起提问。</p>
+  </div>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <header><h2 id="panel-title"></h2><button id="save-here" hidden></button><button class="iconbutton close" data-ico="close" aria-label="关闭"></button></header>
+    <div id="query" hidden><i data-ico="search"></i><input type="search" placeholder="搜索正文、讲解、公式或文献…" aria-label="搜索全文"><output aria-live="polite"></output></div>
+    <div id="book-tools" hidden>
+      <label><i data-ico="search"></i><input type="search" aria-label="筛选书签" placeholder="搜索书签和备注"></label>
+      <select aria-label="书签排序"><option value="recent">最近添加</option><option value="paper">原文顺序</option></select>
+    </div>
+    <div id="note-tools" hidden>
+      <label><i data-ico="search"></i><input type="search" aria-label="搜索摘录与注释" placeholder="搜索摘录与注释"></label>
+      <select aria-label="筛选高亮与注释">
+        <option value="">全部</option><option value="notes">有注释</option>
+        <option value="plain">独立注释</option><option value="marks">仅高亮</option>
+      </select>
+    </div>
+    <div class="panel-body"></div>
+    <div id="book-footer" hidden>
+      <span role="status"></span>
+      <button id="export-md" hidden title="将摘录和注释导出为 Markdown 文件">导出 MD</button>
+      <button id="export" title="备份书签、备注、高亮、注释和草稿为 JSON"><i data-ico="download"></i>备份</button>
+      <button id="import" title="合并导入 JSON 备份，保留本地修改"><i data-ico="upload"></i>导入</button>
+      <input id="backup" type="file" accept=".json,application/json" hidden>
+    </div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

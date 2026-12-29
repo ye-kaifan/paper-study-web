@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>ReaderPrefill</string>
+  <key>CFBundleIdentifier</key><string>org.paperstudyweb.prefill</string>
+  <key>CFBundleName</key><string>精读预填</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSUIElement</key><true/>
+  <key>NSAccessibilityUsageDescription</key><string>点击精读网页的分享按钮时检查 Gemini 或 Antigravity 草稿，已有输入时停止预填。</string>
+</dict>
+</plist>

@@ -1,0 +1,26 @@
+{
+  "name": "paper-reader",
+  "version": "1.0.0",
+  "description": "Turn any research PDF into a self-contained offline close-reading web workbench with optional bilingual translation, AI paragraph guides, interactive demos, and local Markdown/LaTeX notes.",
+  "author": { "name": "Paper Study Web contributors" },
+  "homepage": "https://github.com/ye-kaifan/paper-study-web",
+  "repository": "https://github.com/ye-kaifan/paper-study-web",
+  "license": "MIT",
+  "keywords": ["paper", "research", "reading", "markdown", "latex", "offline", "bilingual"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Paper Reader · 文献精读",
+    "shortDescription": "把论文 PDF 做成可离线精读的交互网页，带对照、讲解与 LaTeX 笔记",
+    "longDescription": "按需开启中英双栏对照、AI 逐段讲解与交互算例。完整保留原图与公式，内置实时 Markdown/LaTeX/表格笔记、选文批注、文献库管理与 A4 对照打印版。",
+    "developerName": "Paper Study Web contributors",
+    "category": "Education & Research",
+    "capabilities": ["Interactive", "Write"],
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "brandColor": "#15665D",
+    "defaultPrompt": [
+      "把这份 PDF 做成中英对照精读网页，附带 AI 逐段讲解。",
+      "把刚才的推导整理并补写进这篇文献的论文笔记。"
+    ]
+  }
+}

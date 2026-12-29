@@ -1,0 +1,60 @@
+{
+  "id": "softmax-temperature",
+  "version": "v1",
+  "sha256": "89756e742be2956d1e45201acccd37df763dfd122b6d8b40595a99f146b84f39",
+  "bilingual": true,
+  "field": "统计物理与机器学习",
+  "topic": "温度缩放与注意力",
+  "title": "Temperature Scaling in Softmax Attention: Free-Energy Bounds and Gradient Saturation",
+  "translation": "Softmax 注意力中的温度缩放：自由能上界与梯度饱和",
+  "authors": [
+    "Paper Study Web contributors"
+  ],
+  "journal": "Original Demo Note",
+  "doi": "",
+  "arxiv": "",
+  "sourceLabel": "原创示例 · v1",
+  "sourceUrl": "",
+  "license": "MIT",
+  "scope": "",
+  "equationNames": {
+    "1": "温度缩放 Softmax 权重",
+    "2": "自由能与 Log-Sum-Exp 夹逼上界",
+    "3": "Softmax 精确雅可比矩阵",
+    "A.1": "自由能–熵恒等式"
+  },
+  "clips": {
+    "fig-1": [
+      1,
+      49,
+      499,
+      546,
+      731
+    ],
+    "table-I": [
+      2,
+      49,
+      107,
+      546,
+      237
+    ]
+  },
+  "references": [
+    {
+      "page": 1,
+      "text": "E. T. Jaynes, Information Theory and Statistical Mechanics, Physical Review 106, 620–630 (1957).",
+      "zh": "最大熵原理与统计力学玻尔兹曼分布的经典文献。"
+    },
+    {
+      "page": 2,
+      "text": "A. Vaswani et al., Attention Is All You Need, Advances in Neural Information Processing Systems 30 (2017).",
+      "zh": "提出 Transformer 与缩放点积注意力 $1/\\sqrt{d_k}$ 的奠基论文。"
+    },
+    {
+      "page": 2,
+      "text": "Paper Study Web contributors, Companion Figure & Verification Script, examples/make_demo.py (2026).",
+      "zh": "本示例底本 PDF、双面板示意图与数值检验的生成脚本。"
+    }
+  ],
+  "guide": true
+}

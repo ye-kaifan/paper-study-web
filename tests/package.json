@@ -1,0 +1,9 @@
+{
+  "name": "paper-reader-tests",
+  "private": true,
+  "scripts": {
+    "test": "node reader.cjs",
+    "test:extended": "node reader.cjs --multi-notes && node reader.cjs --stress && node reader.cjs --writing-stress"
+  },
+  "devDependencies": { "playwright": "1.66.1" }
+}

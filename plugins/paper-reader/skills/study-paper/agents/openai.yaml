@@ -1,0 +1,4 @@
+interface:
+  display_name: "论文精读"
+  short_description: "生成离线精读网页，中文翻译和 AI 逐段讲解可分别选择，支持高亮、注释与 Markdown 笔记"
+  default_prompt: "$study-paper 请为这篇论文制作精读网页，先问我是否需要中文翻译和 AI 逐段讲解。"

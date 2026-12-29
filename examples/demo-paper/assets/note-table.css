@@ -1,0 +1,83 @@
+@media screen {
+  /* Keep wide formulas scrollable inside the table, even in the quick note. */
+  .note-surface .note-table {
+    display:block;
+    width:100%;
+    max-width:100%;
+    overflow:auto;
+    scrollbar-width:thin;
+    overscroll-behavior-inline:contain;
+    padding:5px 0 10px;
+    white-space:normal;
+    text-indent:0;
+    font-variant-numeric:tabular-nums;
+  }
+  .note-table table {
+    border-collapse:separate;
+    border-spacing:0;
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+    width:max-content;
+    min-width:min(100%,24em);
+    max-width:none;
+    color:var(--text);
+    font:inherit;
+    line-height:1.6;
+  }
+  .note-table :is(th,td) {
+    position:relative;
+    padding:.42em .85em;
+    min-width:4.3em;
+    max-width:22em;
+    vertical-align:middle;
+    overflow-wrap:anywhere;
+    cursor:text;
+    text-align:start;
+    background:var(--paper);
+    outline:none;
+  }
+  .note-table th {font-weight:600;background:color-mix(in srgb,var(--ink) 5%,var(--paper))}
+  .note-table :is(td,th)+:is(td,th) {border-left:1px solid var(--line)}
+  .note-table td {border-top:1px solid var(--line)}
+  .note-table :is(th,td):hover {background-color:var(--tint)}
+  .note-table :is(th,td):is(:focus-visible,.editing) {
+    background-color:var(--paper);
+    box-shadow:inset 0 0 0 2px var(--accent,var(--teal));
+  }
+  .note-table .note-math {cursor:text}
+  .note-table .note-math:hover {box-shadow:none;background:none}
+  .note-table .katex {font-size:1.08em}
+  .note-table .katex-display {margin:0}
+  .note-table code {font:.92em ui-monospace,SFMono-Regular,Menlo,monospace}
+  .note-table a {color:var(--teal);cursor:text}
+  .note-surface .note-table textarea.note-cell-input {
+    display:block;
+    field-sizing:content;
+    resize:none;
+    background:transparent;
+    outline:none;
+    border:0;
+    margin:0;
+    border-radius:0;
+    padding:0;
+    color:var(--ink);
+    caret-color:var(--teal);
+    font:inherit;
+    text-align:inherit;
+    min-height:1.6em;
+    min-width:100%;
+    max-width:20em;
+    width:auto;
+    max-height:12em;
+    scrollbar-width:thin;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+  }
+  .note-cell-preview {padding-top:.3em;margin-top:.25em;border-top:1px solid var(--line);pointer-events:none}
+  #writing-file-menu[data-table] button {justify-content:flex-start;min-height:0;padding:6px 10px}
+  #writing-file-menu[data-table] button:disabled {color:var(--gray);opacity:.55;cursor:default}
+  #writing-file-menu[data-table] button:nth-child(7) {margin-top:4px;border-top:1px solid var(--line)}
+  #writing-file-menu[data-table] button[aria-checked=true]::after {content:'✓';margin-left:auto;color:var(--teal)}
+  #writing-file-menu[data-table] button:is(:nth-child(3),:nth-child(6)):enabled:hover {color:var(--omitted-text,#b74b34)}
+}

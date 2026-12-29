@@ -1,0 +1,170 @@
+/* The paper, navigation and notebook have independent scroll positions.
+   Screen-only palette and geometry keep the printable copy unchanged. */
+@media screen {
+  :root {
+    --head:54px;--aside:clamp(215px,16vw,264px);
+    --paper:#fff;--rail:#f7f7f7;--ink:#202020;--strong-ink:#191919;--text:#262627;
+    --secondary:#4f5053;--gray:#696a6e;--muted-ink:#75767a;--line:#e7e7e8;--rule:var(--line);
+    --hover:#0000000c;--highlight:#00000012;--control:#f5f5f5;--active-surface:#fff;
+    --teal:#096e63;--deep:#115e55;--tint:#e9f4f1;--accent:#198275;--note-ink:var(--text);
+    --track:#e6e6e6;--elevation:0 8px 28px #0000000e,0 2px 6px #00000009;
+  }
+  :root[data-theme=dark] {
+    --paper:#202020;--rail:#191919;--ink:#eee;--strong-ink:#f6f6f6;--text:#e2e2e2;
+    --secondary:#cacacc;--gray:#aaaab0;--muted-ink:#a1a1a5;--line:#363638;
+    --hover:#ffffff0f;--highlight:#ffffff17;--control:#29292a;--active-surface:#39393a;
+    --teal:#82d5c3;--deep:#abe4d9;--tint:#253d38;--accent:#76c4b3;--note-ink:var(--text);
+    --track:#383839;--elevation:0 7px 28px #0002,0 1px 6px #0003;
+  }
+  :root[data-theme=dark] #theme{color:var(--secondary)}
+  :where(button,a):focus-visible{outline-offset:1px}
+  .top{border-bottom:none;background:var(--paper)}
+  .top .bar{padding-inline:12px;gap:4px}
+  .top .brand{padding-left:18px;font-size:15px;letter-spacing:.01em;gap:9px;font-weight:600}
+  .top .brand img{width:22px;height:22px}
+  .bar .crumb{font-size:14px;font-weight:500;letter-spacing:0;gap:6px;color:var(--gray);margin:0 5px 0 0;height:32px}
+  .bar .crumb b{font-weight:600}
+  .bar .modes{border:0;border-radius:10px;padding:3px;font-size:13px;margin-left:auto}
+  .bar .modes button{color:var(--gray);height:26px;padding-inline:11px;white-space:nowrap;border-radius:7px}
+  .bar .modes button[aria-pressed=true]{color:var(--ink);font-weight:550;box-shadow:0 1px 3px #0001,0 0 0 1px #00000007}
+  .bar .modes i{display:none}
+  .bar .actions{gap:2px;margin:0 0 0 8px}
+  .bar .modes[hidden] + .actions{margin-left:auto}
+  .bar .actions :is(.iconbutton,#open-books,#open-notes,.pdf,#export-pdf),#menu {
+    color:var(--secondary);height:32px;min-height:32px;border-radius:8px;
+  }
+  .bar :is(#open-notes,#open-books,.iconbutton):is(:hover,[aria-expanded=true]),.bar :is(.pdf,#export-pdf):hover{background:var(--hover);color:var(--ink)}
+  .bar :is(.iconbutton,#open-books){width:32px;padding:0}
+  .bar .actions svg,#menu svg,.nb-head svg{width:18px;height:18px}
+  .bar #typeset{font-size:17px}
+  .bar #open-books span,.bar #open-books b{display:none}
+  .bar #open-books:has(b:not([hidden])) i{color:inherit}
+  .bar #open-notes{width:32px;padding:0;margin-left:4px}
+  .bar .barline{margin:0 6px;height:16px}
+  .bar #export-pdf,.bar .pdf{gap:5px;padding:0 7px;font-size:13px;margin-left:0}
+  .bar .pdf i{margin:0}
+  .bar .pdf i:last-child{display:none}
+  #rail{background:var(--rail)}
+  #rail .rail-scroll{padding:12px 10px 16px;overscroll-behavior:contain;scrollbar-color:transparent transparent}
+  #rail .rail-scroll:hover{scrollbar-color:var(--track) transparent}
+  #rail .quick h2{color:var(--gray);font:500 12px/20px var(--sans);letter-spacing:0;margin:0 0 5px;padding:0 10px}
+  #rail-close{width:26px;height:26px;font-size:13px;color:var(--gray)}
+  #rail #contents a,#rail .quick button{height:auto;min-height:33px;line-height:1.4;gap:12px;padding:7px 10px;border-radius:8px;margin:1px 0;letter-spacing:0;font-size:13.5px;color:var(--ink)}
+  #rail #contents a:hover,#rail .quick button:hover{background:var(--hover)}
+  #rail #contents a[aria-current]{background:var(--highlight);font-weight:550}
+  #rail #contents a span,#rail .quick button span{font-size:12px;letter-spacing:0;color:var(--muted-ink)}
+  #rail #contents a[aria-current] span{color:var(--ink);font-weight:500}
+  #rail .quick{border:0;margin-top:22px;padding-top:0}
+  #rail .quick button svg{color:var(--secondary);height:17px;width:17px}
+  #rail .progress{padding:14px 19px 16px;display:flex;flex-direction:column;gap:8px}
+  #rail .progress progress{margin:0 0 4px;height:3px}
+  #rail progress::-webkit-progress-value{background:var(--secondary)}
+  #rail .progress output,#rail #resume{color:var(--secondary)}
+  #rail #resume{margin:0;gap:7px}
+  #rail #resume:hover{color:var(--ink)}
+  #rail #project-status{order:2;margin:0;font-size:11.5px;color:var(--gray);gap:7px}
+  #rail #project-status:not(.warning):before{color:var(--accent)}
+  #rail #project-status.warning{color:var(--omitted-text,#a7442b)}
+  #guide-list{padding:5px 10px 24px}
+  #reader-guide .note{border:0}
+  #reader-guide .note[open]{border:0;box-shadow:0 0 0 1px var(--line)}
+  #reader-guide summary{border-radius:9px;padding:11px 12px}
+  #reader-guide summary>span{font-size:14px}
+  #reader-guide .note[open]>summary{background:transparent;padding-bottom:5px}
+  #reader-guide .note[open]>summary>span{font-size:15px;color:var(--ink)}
+  #reader-guide .explanation{font-size:14.5px;line-height:1.84}
+  #reader-guide .note.current{box-shadow:0 0 0 1px var(--accent-rule,#b7d6ce)}
+  .width-handle:after{opacity:0}
+  .width-handle:is(:hover,:active,:focus-visible):after{opacity:1}
+  .width-handle:is(:hover,:active,:focus-visible):before{opacity:.55}
+  body #clip-open{border-color:var(--line);color:var(--secondary);font-size:13px;box-shadow:var(--elevation);height:36px}
+  body #clip-open b{font-size:11px}
+  .to-top{box-shadow:var(--elevation)}
+  #toast{background:var(--ink);color:var(--paper);border-radius:14px;font-size:13px}
+  #toast button{color:inherit;text-decoration:underline}
+  main .front{padding-top:clamp(22px,2.1vw,36px);padding-bottom:26px}
+  main .front h1{font-size:clamp(29px,2.5vw,41px);line-height:1.16;letter-spacing:-.028em}
+  main .publication{font-size:13px}
+  main .subtitle{font-size:clamp(16px,1.3vw,21px)}
+  main #authors{font-size:13.5px}
+  main .section-title h2.en{font-size:25px}
+  main .section-title h2.zh{font-size:21px}
+}
+/* Share the available text width 55:45. Center the rule and controls in the gap. */
+@media screen and (width > 760px){
+  body[data-mode=parallel] #article .pair{
+    --english-width:calc((100% - var(--gap)) * .55);
+    grid-template-columns:var(--english-width) minmax(0,1fr);
+  }
+  body[data-mode=parallel] #article .unit .pair::before,
+  body[data-mode=parallel] #article .pair > :is(.guide-marker,.note-marker){
+    left:calc(var(--english-width) + var(--gap) / 2);
+  }
+}
+@media screen and (min-width:981px){
+  .top .bar{container:toolbar / inline-size}
+  body:not(.compact) .top .brand{width:var(--left);background:var(--rail);height:100%;border-right:1px solid var(--line)}
+  body:not(.compact) #menu{position:absolute;left:-44px}
+  body.compact .top .brand,#rail-close{display:none}
+  body:not(.compact) #rail{width:var(--left)}
+  body.notebook-open .top{margin-right:var(--nb-size)}
+  body.notebook-open #open-notes{display:none}
+  body.notebook-open #notebook{top:0;z-index:6}
+  body.notebook-open main .front h1{font-size:clamp(25px,2vw,34px);max-width:80%}
+  body.notebook-open main .front .subtitle{font-size:16.5px;max-width:85%}
+  body.notebook-open main .front .art{width:22%}
+  body.notebook-open main #authors{font-size:13px}
+  body.notebook-open main{container:paper / inline-size}
+  @container paper (width<665px){
+    body main .front .art{display:none}
+    body.notebook-open main .front :is(h1,.subtitle){max-width:none}
+    main .front{padding-block:16px 20px}
+    .sheet #article{--size:calc(var(--reading) - .65px)}
+    main .publication{flex-wrap:wrap;gap:8px}
+  }
+  @container toolbar (width<970px){
+    .bar .crumb>:is(span,[data-ico=right]),.bar #export-pdf span{display:none}
+    .bar #export-pdf{width:32px}
+    .bar .actions{margin-left:3px}
+  }
+  @container toolbar (width<710px){
+    .bar .modes button{padding-inline:7px}
+    .bar .modes .long-label,.bar .pdf span,.bar .pdf i,.bar .barline{display:none}
+    .bar .actions{margin-left:1px;gap:0}
+    .bar .actions :is(.iconbutton,#export-pdf,#open-books,#open-notes){width:29px}
+    .bar .crumb{padding:0 4px;gap:3px;margin:0}
+    .bar .pdf{padding:0 3px}
+  }
+  @container toolbar (width<485px){
+    .bar .crumb{display:none}
+    .bar .modes button{padding-inline:5px}
+    .bar #menu{width:26px}
+  }
+}
+@media screen and (max-width:980px) {
+  .drawer #rail{z-index:7}
+  .drawer #shade{z-index:6}
+  .top .bar{padding-left:0;padding-right:8px;gap:2px}
+  .bar .actions{margin:0;gap:1px}
+  .bar .modes button{padding-inline:8px}
+  .bar .barline{margin-inline:2px}
+  .bar .pdf,.bar #export-pdf{padding-inline:4px}
+  .bar #open-notes{margin-left:0}
+}
+@media screen and (max-width:580px) {
+  .top .bar{padding-right:5px;gap:1px}
+  .bar .actions{gap:0}
+  .bar .modes{margin-left:0;padding:2px}
+  .bar .modes button{padding-inline:5px;font-size:12px}
+  .bar .pdf{padding-inline:2px}
+  .bar .actions :is(.iconbutton,#open-books,#open-notes),.bar #export-pdf{width:clamp(22px,7.3vw,32px)}
+  .bar .actions svg{width:16px;height:16px}
+  main .front h1{font-size:25px}
+  main .front .publication,main .front #authors{font-size:11.5px}
+}
+@media screen and (max-width:375px) {
+  .top{padding-left:33px}
+  #menu{left:1px;width:30px}
+  .bar .modes button{padding-inline:3px;font-size:11.5px}
+  .bar .actions :is(.iconbutton,#open-books,#open-notes),.bar #export-pdf{width:6.9vw}
+}

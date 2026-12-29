@@ -1,0 +1,12 @@
+{
+  "name": "paper-study-web",
+  "interface": { "displayName": "Paper Study Web" },
+  "plugins": [
+    {
+      "name": "paper-reader",
+      "source": { "source": "local", "path": "./plugins/paper-reader" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Education & Research"
+    }
+  ]
+}

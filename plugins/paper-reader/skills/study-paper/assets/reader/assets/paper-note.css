@@ -1,0 +1,97 @@
+@media screen {
+  #notebook{container:side / inline-size}
+  #writing-actions{display:flex;align-items:center;gap:1px}
+  #writing-panel{position:relative}
+  #writing-documents{display:flex;align-items:center;gap:7px;flex:none;padding:1px 13px 6px;width:min(100%,880px);margin-inline:auto}
+  #writing-documents label{flex:1;min-width:0;position:relative;display:flex;align-items:center}
+  #writing-documents label i{position:absolute;left:9px;color:var(--secondary);pointer-events:none}
+  #writing-documents label i:last-child{left:auto;right:9px}
+  #writing-documents svg{width:16px;height:16px}
+  #writing-select,#writing-new{border-radius:8px;height:32px;cursor:pointer;font:500 13px var(--sans)}
+  #writing-select{appearance:none;width:100%;min-width:0;padding:0 32px;text-overflow:ellipsis;white-space:nowrap;
+    background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+  #writing-select:hover{border-color:var(--gray)}
+  #writing-new{display:flex;align-items:center;gap:4px;padding-inline:9px;color:var(--deep)}
+  #writing-new:hover{background:var(--hover)}
+  #writing-create{width:min(390px,92vw);padding:21px 23px}
+  #writing-create input{display:block;width:100%;margin:15px 0 7px;padding:9px 11px;border:1px solid var(--line);
+    border-radius:8px;background:var(--rail);font-size:15px}
+  #writing-create [role=status]{font-size:13px;color:var(--gray);overflow-wrap:anywhere}
+  #writing-create [role=status].warning{color:var(--omitted-text,#ac352e)}
+  #writing-create form>div:last-child{display:flex;gap:6px;justify-content:flex-end;margin-top:18px}
+  #writing-create button{border-radius:20px;padding:7px 16px;font-size:14px}
+  #writing-create button:hover{background:var(--hover)}
+  #writing-create button[type=submit]{color:var(--paper);background:var(--ink)}
+  #writing-panel:has(#writing-body[hidden]) .nb-footer{margin-top:auto}
+  #writing-heading-tool{position:relative}
+  #writing-head-options{position:absolute;top:35px;left:0;z-index:5;width:132px;padding:5px;display:grid;gap:2px;border-radius:11px;background:var(--paper);box-shadow:var(--elevation);border:1px solid var(--line)}
+  #writing-tools #writing-head-options button{width:auto;text-align:left;justify-content:flex-start;padding:4px 9px;font-size:13px;font-weight:450}
+  #writing-head-options b{width:2em;color:var(--gray)}
+  #writing-loading{padding:18px;text-align:center;color:var(--gray)}
+  #writing-tools{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 7px;min-height:41px}
+  #writing-tools .nb-format{display:flex;gap:2px;align-items:center}
+  #writing-tools .nb-format button{display:inline-flex;align-items:center;justify-content:center}
+  #writing-tools .nb-format button[data-view=edit]{margin-left:10px}
+  #writing-done{padding:4px 14px;border-radius:18px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:500}
+  #writing-done:hover{opacity:.85}
+  #writing-message{margin:2px 12px 9px;padding:9px 11px;font-size:13px;border-radius:9px;line-height:1.65;background:var(--tint);color:var(--deep)}
+  #writing-message button{padding:0 6px;font-weight:600;text-decoration:underline}
+  #writing-body{position:relative;min-height:0;flex:1;display:flex;flex-direction:column;color:var(--text);background:var(--paper);border-block:1px solid var(--line)}
+  #writing-body .note-surface,#writing-preview{min-width:0;min-height:0;flex:1;font:15px/1.8 var(--sans)}
+  #writing-body .cm-editor{min-height:0;max-height:none;height:100%;font:inherit}
+  #writing-body .cm-scroller,#writing-preview{overscroll-behavior:contain;scrollbar-width:thin;overflow:auto;scroll-padding:15px}
+  #writing-body .cm-editor .cm-content,#writing-preview{padding:20px 20px 22vh;max-width:100%;width:100%;margin-inline:auto}
+  #writing-body .cm-editor .cm-content{min-height:100%;overflow-wrap:anywhere}
+  #writing-body .cm-line.note-heading{line-height:1.5;padding-block:.26em .18em;font-weight:620;letter-spacing:-.015em}
+  #writing-body .cm-line.level-h1,#writing-preview h1{font-size:1.45em}
+  #writing-body .cm-line.level-h2,#writing-preview h2{font-size:1.25em}
+  #writing-body .cm-placeholder{font-size:.94em;line-height:1.75}
+  #writing-panel .nb-footer{border-top:none;gap:5px}
+  #writing-status{font-size:11.5px;color:var(--gray);text-align:right;margin-left:auto}
+  #writing-status.warning{color:var(--omitted-text,#ac352e)}
+  #writing-path{color:var(--secondary);padding-right:3px;min-width:0}
+  #writing-path span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #writing-panel .nb-footer :is(#writing-status,#writing-more,#writing-pdf,#writing-download){flex:none}
+  #writing-more{color:var(--secondary);margin-left:-5px;padding:7px 4px}
+  #writing-more svg{width:14px;height:14px}
+  #writing-file-menu{position:fixed;inset:auto;margin:0;padding:5px;min-width:min(174px,calc(100vw - 16px));
+    max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;
+    border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:var(--elevation)}
+  #writing-file-menu button{display:flex;align-items:center;gap:10px;padding:8px 10px;width:100%;text-align:left;
+    border-radius:7px;font-size:13px;line-height:1.5}
+  #writing-file-menu button:is(:hover,:focus-visible){background:var(--hover)}
+  #writing-file-menu svg{width:16px;height:16px;flex:none;color:var(--secondary)}
+  #writing-file-menu button:nth-child(4){position:relative;margin-top:6px}
+  #writing-file-menu button:nth-child(4)::before{content:"";position:absolute;left:7px;right:7px;top:-4px;border-top:1px solid var(--line)}
+  #writing-download svg,#writing-path svg{width:16px;height:16px}
+  #writing-outline{position:absolute;z-index:4;right:12px;top:0;min-width:168px;max-width:calc(100% - 24px);max-height:min(48vh,75%);overflow:auto;
+    padding:7px;border-radius:12px;box-shadow:var(--elevation);background:var(--paper);border:1px solid var(--line);color:var(--secondary);font-size:13px}
+  #writing-outline button{display:block;width:100%;text-align:left;line-height:1.55;padding:7px 12px;border-radius:7px;color:var(--ink);overflow-wrap:anywhere}
+  #writing-outline button:hover{background:var(--hover)}
+  #writing-headings[aria-expanded=true],#notebook-expand[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+  body.pane-full #writing-outline{right:max(12px,calc((100% - 856px)/2));max-width:min(420px,100% - 24px)}
+  body.pane-full #notebook #writing-body .cm-editor .cm-content,body.pane-full #notebook #writing-preview{max-width:864px;padding-top:clamp(20px,4vh,54px)}
+  body.pane-full #notebook #writing-body :is(.note-surface,#writing-preview){font-size:clamp(16px,1.35vw,18px);line-height:1.88}
+  body.pane-full #notebook #writing-body{border-color:transparent;border-top:1px solid var(--line)}
+  body.pane-full #notebook .nb-footer{border-top:1px solid var(--line)}
+  @container side (width<365px) {
+    .nb-head{padding-inline:8px;gap:2px}
+    .side-tabs [role=tab]{min-width:46px;padding-inline:8px}
+    #new-note span{display:none}
+    #notebook #new-note{width:30px;padding-inline:4px}
+  }
+  @container side (width<328px) {
+    .nb-head button{width:28px}
+    .side-tabs [role=tab]{min-width:42px;padding-inline:7px}
+    #writing-tools{padding-inline:9px}
+    #writing-tools .nb-format{gap:0}
+    #writing-done{padding-inline:11px}
+    #writing-panel .nb-footer{padding-inline:6px;gap:2px}
+  }
+}
+@media screen and (max-width:980px){
+  #writing-body .note-surface,#writing-preview{font-size:16px}
+  #writing-body .cm-editor .cm-content,#writing-preview{padding:13px 16px 20dvh}
+  #writing-tools{padding-block:1px 6px;min-height:36px}
+}
+@media print{#writing-panel,#writing-file-menu{display:none!important}}
