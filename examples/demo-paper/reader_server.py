@@ -21,6 +21,7 @@ import time
 import unicodedata
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
@@ -1111,6 +1112,12 @@ class ReaderServer(ThreadingHTTPServer):
     daemon_threads = False
     last_request = None
 
+    def server_bind(self):
+        # HTTPServer normally calls getfqdn(), which can block on DNS before
+        # the listener is ready. This server only serves the numeric loopback.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
     def get_request(self):
         self.last_request = time.monotonic()
         return super().get_request()
@@ -1266,6 +1273,26 @@ def background_options():
     return {"start_new_session": True}
 
 
+def start_background():
+    proc = subprocess.Popen([sys.executable, "-IB", "-X", "utf8", str(ROOT / "reader_server.py")],
+                            **background_options(), stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    deadline = time.monotonic() + 30
+    while True:
+        time.sleep(0.1)
+        port = running()
+        if port:
+            return port
+        if proc.poll() is not None:
+            raise RuntimeError(f"后台进程已退出（退出码 {proc.returncode}），请直接运行 reader_server.py 查看原因。")
+        if time.monotonic() >= deadline:
+            # Stop only the worker we spawned. An older reader may own the port.
+            proc.terminate()
+            proc.wait(timeout=5)
+            stage = "本机服务未响应" if connection_info() else "未取得连接信息"
+            raise RuntimeError(f"后台服务启动超时（30 秒），{stage}。请直接运行 reader_server.py 查看原因。")
+
+
 def main():
     # Windows pipes may otherwise use an ANSI code page for Chinese messages.
     if sys.platform == "win32":
@@ -1282,17 +1309,7 @@ def main():
     elif opts.stop:
         running(stop=True)
     elif opts.start or opts.open:
-        port = running()
-        if not port:
-            proc = subprocess.Popen([sys.executable, "-IB", "-X", "utf8", str(ROOT / "reader_server.py")], **background_options(),
-                                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            for _ in range(60):
-                time.sleep(0.1)
-                port = running()
-                if port or proc.poll() is not None:
-                    break
-        if not port:
-            sys.exit("无法启动项目存储，请运行 reader_server.py 检查数据目录。")
+        port = running() or start_background()
         print(f"阅读页 http://{HOST}:{port}/\n读书记录 {TARGET}")
         if opts.open:
             page = (ROOT / "index.html").as_uri()

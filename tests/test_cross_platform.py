@@ -125,6 +125,32 @@ with s.file_lock(s.DATA / '.lock', blocking=False) as ok:
                 self.assertEqual(port, link["port"] if outcome in ("running", "stop") else None)
                 conn.close.assert_called_once_with()
 
+    def test_loopback_bind_does_not_need_dns(self):
+        s = self.s
+        with mock.patch.object(s.socket, "getfqdn", side_effect=AssertionError("unexpected DNS lookup")):
+            with s.ReaderServer((s.HOST, 0), s.Handler) as server:
+                self.assertEqual(server.server_name, "127.0.0.1")
+                self.assertEqual(server.server_port, server.socket.getsockname()[1])
+                self.assertGreater(server.server_port, 0)
+
+    def test_background_readiness_and_timeout(self):
+        s = self.s
+        with mock.patch.object(s, "time") as clock, mock.patch.object(subprocess, "Popen") as launch, \
+             mock.patch.object(s, "running") as ping:
+            worker = launch.return_value
+            worker.poll.return_value = None
+            clock.monotonic.side_effect = [0, 8]
+            ping.side_effect = [None, 43210]
+            self.assertEqual(s.start_background(), 43210)
+            worker.terminate.assert_not_called()
+
+            clock.monotonic.side_effect = [0, 31]
+            ping.side_effect = [None]
+            with self.assertRaisesRegex(RuntimeError, "启动超时"):
+                s.start_background()
+            worker.terminate.assert_called_once_with()
+            worker.wait.assert_called_once()
+
     def test_background_start_and_open(self):
         s = self.s
         with mock.patch.multiple(subprocess, DETACHED_PROCESS=8, CREATE_NEW_PROCESS_GROUP=512,
@@ -358,8 +384,8 @@ class BuildAndAPI(Scratch):
         for name in ("index.html", "reader_server.py", "assets/reader.js"):
             self.assertEqual((dest / name).read_bytes(), (TEMPLATE / name).read_bytes())
         worker = dest / "reader_server.py"
-        run(worker, "--start")
         self.addCleanup(run, worker, "--stop")
+        run(worker, "--start")
         s = load(worker)
         port = s.running()
         self.assertIsInstance(port, int)
